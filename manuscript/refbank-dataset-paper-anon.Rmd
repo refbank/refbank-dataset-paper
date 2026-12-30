@@ -254,7 +254,7 @@ There are some key questions about iterated reference games that are best answer
 
 
 ```{r}
-version <- "v13.4"
+version <- "v13.5"
 
 ### get data from redivis
 datasets <- get_datasets(version = version) |>

@@ -36,7 +36,7 @@ authornote: |
  
  AI coding agents (primarily claude-sonnet-5) were used for coding (including some code implementation, debugging, code review, and code refactoring), checking data import, and proofreading. All text was written by human authors. 
 abstract: |
-  Language users flexibly produce and interpret language in context, and over time modulate their language use to convey meanings with greater accuracy and efficiency. Adaptive language use is often studied using iterated reference games, which represent a controlled way of studying how people communicate in the absence of codified labels, and how conventionalised labels form over repeated reference to the same targets. While iterated reference games are a common paradigm, the research questions, pre-processing, and analytic approaches differ across papers so their results are challenging to synthesise using meta-analysis. Here, we present Refbank, a harmonised repository of iterated reference game data from 20 different papers, enabling quantitative synthesis in novel and larger-scale analyses. We conduct five mega-analyses that shed light on the robustness and variability of convention formation under different experimental settings. Refbank also has potential future uses for targeted experiment design, computational modelling, and language model evaluation. These directions demonstrate the utility of reusing data from iterated reference games, and we invite contributions of additional datasets to Refbank.
+  Language users flexibly produce and interpret language in context, and over time modulate their language use to convey meanings with greater accuracy and efficiency. Adaptive language use is often studied using iterated reference games, which represent a controlled way of studying how people communicate in the absence of codified labels, and how conventionalised labels form over repeated reference to the same targets. While iterated reference games are a common paradigm, the research questions, pre-processing, and analytic approaches differ across papers so their results are challenging to synthesise using meta-analysis. Here, we present Refbank, a harmonised repository of iterated reference game data from 20 different papers, enabling quantitative synthesis in novel and larger-scale analyses. We conduct five mega-analyses that shed light on the robustness and variability of convention formation under different experimental settings. Refbank also has potential future uses for targeted experiment design, computational modelling, and language model evaluation. These directions demonstrate the utility of reusing data from iterated reference games, and we invite contributions of additional datasets to Refbank (contact us at refbank-contact@stanford.edu).
 keywords: convention formation; communication; iterated reference game; mega-analysis; evidence synthesis
 wordcount: 7353
 bibliography: RefBank.bib
@@ -52,6 +52,8 @@ csl: apa7.csl
 header-includes:
 - \usepackage{setspace}\singlespacing
 - \usepackage{makecell}
+- \usepackage{pdflscape}
+- \usepackage{afterpage}
 - \setlength{\parskip}{0pt}
 - \setlength{\tabcolsep}{4pt}
 shorttitle: Refbank
@@ -265,7 +267,7 @@ Language is an extensible communication system that can be used to communicate a
 
 At the timescale of conversations, adaptive language use is often studied using iterated reference games, which represent a controlled way of studying how people communicate in the absence of codified labels, and how conventionalised labels form over repeated reference to the same targets.  A *reference game* consists of a group of people communicating with each other about a set of potential referents. One person, the *describer*, has a specific referent, the target (i.e., an image pre-identified as the target by the experimenter), that they seek to communicate to the *matcher* (or matchers). This act of reference requires coordination between describer and matcher on a symbol--meaning alignment. *Iterated* reference games involve repeated reference to the same targets within the same group of people, so that a certain conversational history builds up that could shape the construction and understanding of later symbols. 
 
-Iterated reference games were introduced by Krauss and colleagues in the 1960s [@krauss1964; @krauss1966; @krauss1967] and popularised by Clark and colleagues in the 1980s [@clark1986]. This paradigm has been used to study a wide variety of communicative and linguistic phenomena. The primary areas of study are coordination and the formation of conventions or conceptual pacts [@dahan2025; @ghaleb2024; @eliav2023; @hawkins2020dynamics; @brennan1996; @metzing2003, among others]. Some studies focus particularly on iterated reference games as a way of studying collaboration in natural conversations [@dahan2024; @wilkes-gibbs1992; @schober1989; @clark1986]. Other studies focus on other aspects of coordination, including the negotiation of referring expressions [@knutsen2018; @bangerter2020] and the role of feedback [@krauss1966; @krauss1977;@foxtree2013]. Iterated reference games with multiple partners have been used to study how speakers design their utterances for their specific partners [@turner2021; @yoon2019audience; @yoon2014; @yoon2019contextual; @horton2005; @horton2002] and how speakers might generalise patterns of social conventions across interlocutors [@hawkins2021respect; @hawkins2020generalizing]. While a majority of iterated reference game studies have focused on typical adult populations, they have also been used with children and teenagers [@leung2024; @branigan2016; @turner2021] and with older adults [@lysander2012;@horton2007;@hupet1993] to study cognitive and linguistic abilities across the lifespan. 
+Iterated reference games were introduced by Krauss and colleagues in the 1960s [@krauss1964; @krauss1966; @krauss1967] and popularised by Clark and colleagues in the 1980s [@clark1986]. This paradigm has been used to study a wide variety of communicative and linguistic phenomena. The primary areas of study are coordination and the formation of conventions or conceptual pacts [@dahan2025; @ghaleb2024; @eliav2023; @hawkins2020dynamics; @brennan1996; @metzing2003, among others]. Some studies focus particularly on iterated reference games as a way of studying collaboration in natural conversations [@dahan2024; @wilkes-gibbs1992; @schober1989; @clark1986]. Other studies focus on other aspects of coordination, including the negotiation of referring expressions [@knutsen2018; @bangerter2020; @rasenberg2022] and the role of feedback [@krauss1966; @krauss1977;@foxtree2013]. Iterated reference games with multiple partners have been used to study how speakers design their utterances for their specific partners [@turner2021; @yoon2019audience; @yoon2014; @yoon2019contextual; @horton2005; @horton2002] and how speakers might generalise patterns of social conventions across interlocutors [@hawkins2021respect; @hawkins2020generalizing]. While a majority of iterated reference game studies have focused on typical adult populations, they have also been used with children and teenagers [@leung2024; @branigan2016; @turner2021] and with older adults [@lysander2012;@horton2007;@hupet1993] to study cognitive and linguistic abilities across the lifespan. 
 
 A few common patterns recur across papers -- participants tend to have high and increasing performance at selecting the correct targets, even as the amount of language produced decreases over repetition. There are also qualitative shifts in the type of language produced, as the descriptions seem to become more conventionalised, sometimes indexed as a transition to more abstract descriptions, and more definite and bare nouns [@clark1986; @isaacs1987; @brown-schmidt2016; @dahan2025]. 
 
@@ -282,7 +284,7 @@ There are some key questions about iterated reference games that are best answer
 
 
 ```{r}
-version <- "v13.4"
+version <- "v13.5"
 
 ### get data from redivis
 datasets <- get_datasets(version = version) |>
@@ -300,16 +302,51 @@ datasets <- get_datasets(version = version) |>
 
 condition_summary <- refbankr::get_dataset_summary(version = version)
 
-dataset_summary_stats <- condition_summary |> summarize(
-  datasets = nrow(distinct(datasets)),
-  words = sum(total_num_words),
-  trials = sum(total_num_trials),
-  games = sum(total_num_games),
-  players = sum(total_num_players)
-)
+# The summary table counts games and players per condition, which double-counts
+# those that appear in several conditions, so count the distinct ones here.
+# Games in the per-game summary are those that passed the light exclusions.
+included_trials <- get_trials(version = version) |>
+  semi_join(get_per_game_summary(version = version), by = c("dataset_id", "game_id")) |>
+  left_join(
+    get_conditions(version = version) |> select(condition_id, confederates),
+    by = "condition_id"
+  )
+stopifnot(!anyNA(included_trials$confederates))
+
+describers <- included_trials |>
+  select(dataset_id, player_id = describer) |>
+  mutate(player_id = as.character(player_id))
+
+# the matcher is an AI model in games with confederates
+human_matchers <- included_trials |>
+  filter(confederates == "no") |>
+  select(dataset_id, player_id = matchers) |>
+  separate_longer_delim(player_id, delim = ";")
+
+player_counts <- bind_rows(describers, human_matchers) |>
+  filter(!is.na(player_id)) |>
+  distinct() |>
+  count(dataset_id, name = "Players")
+
+dataset_counts <- included_trials |>
+  distinct(dataset_id, game_id) |>
+  count(dataset_id, name = "Games") |>
+  left_join(player_counts, by = "dataset_id")
+stopifnot(setequal(dataset_counts$dataset_id, datasets$dataset_id), !anyNA(dataset_counts))
+
+dataset_summary_stats <- condition_summary |>
+  summarize(
+    datasets = nrow(distinct(datasets)),
+    words = sum(total_num_words),
+    trials = sum(total_num_trials)
+  ) |>
+  mutate(
+    games = sum(dataset_counts$Games),
+    players = sum(dataset_counts$Players)
+  )
 ```
 
-To enable the reuse of iterated reference game datasets, we present Refbank, an open repository of iterated reference game data. Refbank currently has data from `r dataset_summary_stats$datasets[1] |> scales::comma()` datasets and `r dataset_summary_stats$players[1] |> scales::comma()` participants (Table \ref{tab:tab2}). In the following sections, we explain the schema of Refbank and what information it contains and describe how researchers can access the data. We then use Refbank to address five analytic questions about the generalisability and moderation of iterated reference game phenomena, extending prior studies and demonstrating novel results enabled by mega-analysis. 
+To enable the reuse of iterated reference game datasets, we present Refbank, an open repository of iterated reference game data. Refbank currently has data from `r dataset_summary_stats$datasets[1] |> scales::comma()` datasets and `r dataset_summary_stats$players[1] |> scales::comma()` participants (Table \ref{tab:tab1}). In the following sections, we explain the schema of Refbank and what information it contains and describe how researchers can access the data. We then use Refbank to address five analytic questions about the generalisability and moderation of iterated reference game phenomena, extending prior studies and demonstrating novel results enabled by mega-analysis. 
 
 # Design and technical approach
 
@@ -323,7 +360,7 @@ A first question is how to define an iterated reference game. For Refbank purpos
 The core information in Refbank is stored in three tables: Trials, Messages, and Selections. The key unit in our schema is the trial, which we define as the actions associated with picking out one target image out of a pool of options. Each trial can be associated with messages (spoken utterances or typed messages from the describer and matchers) and selections (which matcher selected which image option).
 
 ### Trials
-Each row in the Trials table contains information about a single trial including what was happening that trial and how it fits into the larger structure of a game. 
+Each row in the Trials table contains information about a single trial including what was happening during that trial and how it fits into the larger structure of a game. 
 
 Each trial is associated with a describer and a list of matchers via a set of unique identifiers (player IDs). Each trial has a target image (seen by the describer) and a set of image options (that matchers choose among), linked via their image IDs. We also record the option set size -- how many images were possibilities that trial.  
 
@@ -350,120 +387,6 @@ In order games, we only record the final selections players made for each positi
 knitr::include_graphics("figs/schema_v3_solarized.svg")
 
 ```
-
-```{r tab1}
-dataset_features <- condition_summary |>
-  left_join(datasets) |>
-  group_by(dataset_id, short_cite) |>
-  summarize(
-    group_size_min = min(group_size),
-    group_size_max = max(group_size),
-    across(c(
-      "language", "group_size", "option_set_size",
-      "partner_constancy", "role_constancy", "population", "modality", "feedback", "backchannel"
-    ), \(x) paste(unique(x), collapse = ", ")),
-  ) |>
-  mutate(group_size = case_when(
-    group_size_min == group_size_max ~ str_c(group_size_min),
-    T ~ str_c(group_size_min, " - ", group_size_max)
-  )) |>
-  select(-group_size_min, -group_size_max) |>
-  mutate(
-    option_set_size = case_when(
-      dataset_id == "yoon2019_audience" ~ "16 (4)",
-      dataset_id == "hawkins2026_fmri" ~ "18 (36)",
-      T ~ option_set_size
-    ),
-    group_size = case_when(dataset_id == "hawkins2019_continual" ~ "2", T ~ group_size)
-  ) |>
-  ungroup() |>
-  mutate(
-    partner_constancy= case_when(
-      partner_constancy == "no, yes" ~ "mixed",
-            partner_constancy == "yes, no" ~ "mixed",
-
-      T ~ partner_constancy
-    ),
-    role_constancy = case_when(
-      role_constancy == "no, yes" ~ "mixed",
-                  role_constancy == "yes, no" ~ "mixed",
-
-     T ~ role_constancy
-    ),
-    feedback = str_replace(feedback, "limited", "ltd"),
-    backchannel = str_replace(backchannel, "limited", "ltd")
-  )
-# keep dataset_id: downstream joins must key on it, not on short_cite text,
-# since two datasets can share the same disambiguation-free short_cite
-
-game_length <- condition_summary |>
-  left_join(datasets) |>
-  group_by(dataset_id, short_cite, condition_label) |>
-  summarize(
-    trials_per_game = sum(trials_per_game),
-    rounds_per_game = sum(rounds_per_game)
-  ) |>
-  group_by(dataset_id, short_cite) |>
-  summarize(
-    min_trials = min(trials_per_game),
-    max_trials = max(trials_per_game),
-    min_rounds = min(rounds_per_game),
-    max_rounds = max(rounds_per_game)
-  ) |>
-  mutate(
-    trials_per_game = case_when(
-      min_trials == max_trials ~ str_c(min_trials),
-      T ~ str_c(min_trials, " - ", max_trials)
-    ),
-    rounds_per_game = case_when(
-      min_rounds == max_rounds ~ str_c(min_rounds),
-      T ~ str_c(min_rounds, " - ", max_rounds)
-    )
-  ) |>
-  select(-min_trials, -max_trials, -min_rounds, -max_rounds)
-# keep dataset_id here too, for the same reason as dataset_features above
-
-data_features_all <- dataset_features |>
-  # left_join(game_length) |>
-  mutate(short_cite = str_replace_all(short_cite, "&", "\\\\&")) %>%
-  select(
-    Paper = short_cite,
-    Language = language,
-    Modality = modality,
-    # `Group size`=group_size,
-    # `Option set size`=option_set_size,
-    # `Trials / game` = trials_per_game,
-    # `Repetitions / game` = reps_per_game,
-    `Role constancy` = role_constancy,
-    `Partner constancy` = partner_constancy,
-    `Feedback?` = feedback,
-    `Backchannel?` = backchannel
-  )
-
-# not sure what is how important ...
-
-# removing Trials/game for now
-data_features_all |>
-  knitr::kable(
-    format = "latex",
-    booktabs = TRUE,
-    escape = F,
-    linesep = "",
-    caption = "Design features of each dataset. `ltd' is used as an abbreviation of limited. Multiple values indicate that the paper reported on different conditions that varied in the given feature.",
-    col.names = linebreak(
-      c(
-        "Paper", "Language", "Modality",
-        "Role\nconstant", "Partner\nconstant", "Feedback", "Backchannel"
-      ),
-      align = "c"
-    ),
-    align = c("l", "l", "l", "l", "l", "l")
-  ) |>
-  kable_styling(font_size = 9) |>
-  trim_table_edges()
-
-```
-  
 
 ## Metadata
 In addition to the core information about what happened during the game, we have several tables for metadata about the players, images, and experimental features of the study. 
@@ -510,7 +433,8 @@ We received data in a variety of formats, including pre-cleaned tabular data, ou
 
 Datasets were more difficult to import if there were file parsing complications (conversion from .doc files), if the dataset needed to be transcribed, and if we had to infer trial boundaries, speaker identities, and target images. These more difficult imports were often from spoken datasets that are more difficult to collect and thus have higher re-use value.  
 
-We transcribed raw audio for 3 datasets [@dahan2023; @dahan2025; @hawkins2026] using WhisperX [large-v3, @bain2023]. When transcripts or transcribed audio did not have trial boundaries, an author or a hired contractor annotated trial boundaries by hand [6 datasets, @bangerter2000; @bangerter2020; @dahan2023; @dahan2025; @hawkins2026; @hawkins2020dynamics]. We confirmed high annotation agreement between the contractor and an author. When we had the pool of target images but did not know which image went with which trial (or target label), we marked the correspondences we thought were most likely [2 datasets, @bangerter2000;@branigan2016]. Each dataset has a README including citation information, the abstract, the key facts about the study design, and notes about any inferences or processing we had to do as part of the import process. These READMEs are viewable on the "Datasets" tab of the refbank website, in addition to in the repository with import scripts. 
+We transcribed raw audio for 3 datasets [@dahan2023; @dahan2024; @hawkins2026] using WhisperX [large-v3, @bain2023]. When transcripts or transcribed audio did not have trial boundaries, an author or a hired contractor annotated trial boundaries by hand [6 datasets, @bangerter2000; @bangerter2020; @dahan2023; @dahan2024; @hawkins2026; @hawkins2020dynamics]. The contractor and author had 94% agreement on trial boundaries on three games from different datasets (87-99%).
+When we had the pool of target images but did not know which image went with which trial (or target label), we marked the correspondences we thought were most likely [2 datasets, @bangerter2000;@branigan2016]. Each dataset has a README including citation information, the abstract, the key facts about the study design, and notes about any inferences or processing we had to do as part of the import process. These READMEs are viewable on the "Datasets" tab of the refbank website, in addition to in the repository with import scripts. 
 
 Datasets also varied in completeness; some datasets had timing information and demographics, whereas in others only the transcripts were available, or only selection data. We have imported what was available, but due to incomplete data, some datasets might not be applicable for all analyses. 
 
@@ -524,79 +448,140 @@ Some of the contributed datasets had additional information beyond the shared me
 
 ## Current datasets
 
-Refbank currently has data from `r dataset_summary_stats$datasets[1] |> scales::comma()` datasets including `r dataset_summary_stats$words[1] |> scales::comma()` words from `r dataset_summary_stats$trials[1] |> scales::comma()` referential trials from `r dataset_summary_stats$games[1] |> scales::comma()` games and `r dataset_summary_stats$players[1] |> scales::comma()` participants (Table \ref{tab:tab2}).
+Refbank currently has data from `r dataset_summary_stats$datasets[1] |> scales::comma()` datasets including `r dataset_summary_stats$words[1] |> scales::comma()` words from `r dataset_summary_stats$trials[1] |> scales::comma()` referential trials from `r dataset_summary_stats$games[1] |> scales::comma()` games and `r dataset_summary_stats$players[1] |> scales::comma()` participants (Table \ref{tab:tab1}).
 
-These datasets are primarily in English, although Refbank includes one dataset each in French, Swiss German, and Dutch, and one dataset with codeswitching between Spanish and English. Datasets are primarily made up of adult participants, although 3 datasets include data from children: two of just children interacting with peers [@branigan2016;@boyce2026], and one of child--parent pairs [@leung2024]. Datasets vary in their design features (Table \ref{tab:tab1}). These dataset characteristics reflect both the distribution of papers published and what datasets were made available to Refbank. 
-
-Contributors confirmed that they were able to share their data publicly. Indeed, transcripts, selections, and experimental metadata are all de-identified, and so are unlikely to count as "human subjects data" under United States regulations, nor as "personal data" under the European General Data Protection Regulation, allowing them to be publicly sharable. We welcome any additional datasets, including unpublished datasets. These datasets were collected under protocols reviewed by the institutional review boards of the original study authors' universities, as reported in the original papers. 
-
-
-```{r tab2}
-data_quantity <- condition_summary |>
+```{r tab1}
+dataset_features <- condition_summary |>
   left_join(datasets) |>
   group_by(dataset_id, short_cite) |>
   summarize(
-    across(starts_with("total"), sum)
+    group_size_min = min(group_size),
+    group_size_max = max(group_size),
+    across(c(
+      "language", "group_size", "option_set_size",
+      "partner_constancy", "role_constancy", "population", "modality", "feedback", "backchannel"
+    ), \(x) paste(unique(x), collapse = ", ")),
+  ) |>
+  mutate(group_size = case_when(
+    group_size_min == group_size_max ~ str_c(group_size_min),
+    T ~ str_c(group_size_min, " - ", group_size_max)
+  )) |>
+  select(-group_size_min, -group_size_max) |>
+  mutate(
+    option_set_size = case_when(
+      dataset_id == "yoon2019_audience" ~ "16 (4)",
+      dataset_id == "hawkins2026_fmri" ~ "18 (36)",
+      T ~ option_set_size
+    ),
+    group_size = case_when(dataset_id == "hawkins2019_continual" ~ "2", T ~ group_size)
   ) |>
   ungroup() |>
-  select(
-    dataset_id, Paper = short_cite, Games = total_num_games, Players = total_num_players,
-    Trials = total_num_trials, Words = total_num_words, total_num_selections
+  mutate(
+    partner_constancy= case_when(
+      partner_constancy == "no, yes" ~ "mixed",
+            partner_constancy == "yes, no" ~ "mixed",
+
+      T ~ partner_constancy
+    ),
+    role_constancy = case_when(
+      role_constancy == "no, yes" ~ "mixed",
+                  role_constancy == "yes, no" ~ "mixed",
+
+     T ~ role_constancy
+    ),
+    feedback = str_replace(feedback, "limited", "ltd") |> str_replace("ltd, full", "full, ltd"),
+    backchannel = str_replace(backchannel, "limited", "ltd")
   )
+# keep dataset_id: downstream joins must key on it, not on short_cite text,
+# since two datasets can share the same disambiguation-free short_cite
 
-totals <- data_quantity |> summarize(
-  across(c("Games", "Players", "Trials", "Words"), sum) |> mutate(Paper = "Total")
-)
+game_length <- condition_summary |>
+  left_join(datasets) |>
+  group_by(dataset_id, short_cite, condition_label) |>
+  summarize(
+    trials_per_game = sum(trials_per_game),
+    rounds_per_game = sum(rounds_per_game)
+  ) |>
+  group_by(dataset_id, short_cite) |>
+  summarize(
+    min_trials = min(trials_per_game),
+    max_trials = max(trials_per_game),
+    min_rounds = min(rounds_per_game),
+    max_rounds = max(rounds_per_game)
+  ) |>
+  mutate(
+    trials_per_game = case_when(
+      min_trials == max_trials ~ str_c(min_trials),
+      T ~ str_c(min_trials, " - ", max_trials)
+    ),
+    rounds_per_game = case_when(
+      min_rounds == max_rounds ~ str_c(min_rounds),
+      T ~ str_c(min_rounds, " - ", max_rounds)
+    )
+  ) |>
+  select(-min_trials, -max_trials, -min_rounds, -max_rounds)
+# keep dataset_id here too, for the same reason as dataset_features above
 
-data_quantity_total <- data_quantity |>
+data_quantity <- condition_summary |>
+  group_by(dataset_id) |>
+  summarize(Trials = sum(total_num_trials), Words = sum(total_num_words)) |>
+  left_join(dataset_counts, by = "dataset_id")
+
+totals <- data_quantity |>
+  summarize(across(c(Games, Players, Trials, Words), sum)) |>
+  mutate(short_cite = "Total")
+
+dataset_table <- dataset_features |>
+  left_join(data_quantity, by = "dataset_id") |>
+  left_join(game_length |> ungroup() |> select(-short_cite), by = "dataset_id") |>
   arrange(desc(Games)) |>
   bind_rows(totals) |>
-  # join on dataset_id, not just Paper/short_cite text, since two datasets
-  # can otherwise share the same short_cite and fan out the join
-  left_join(game_length |> select(-short_cite), by = "dataset_id") |>
-  left_join(dataset_features |> select(
-    dataset_id, `Group size` = group_size,
-    `Option set size` = option_set_size
-  ), by = "dataset_id") |>
-  select(-dataset_id, -total_num_selections) |>
-  mutate(across(c(trials_per_game, rounds_per_game, `Group size`, `Option set size`), \(x) ifelse(is.na(x), "", x)))
+  mutate(
+    across(c(Games, Players, Trials, Words), scales::comma),
+    across(where(is.character), \(x) replace_na(x, "")),
+    across(c(trials_per_game, rounds_per_game, group_size), \(x) str_replace(x, " - ", "--")),
+    modality = str_remove(modality, "oral-") |> str_replace("in-person", "in person"),
+    # the bib entry uses the online publication year
+    short_cite = if_else(dataset_id == "dahan2025_hedging", "Dahan (2024)", short_cite, missing = short_cite),
+    short_cite = str_replace_all(short_cite, "&", "\\\\&")
+  ) |>
+  select(
+    short_cite, Games, Players, Trials, Words,
+    group_size, option_set_size, trials_per_game, rounds_per_game,
+    language, modality, role_constancy, partner_constancy, feedback, backchannel
+  )
 
-data_quantity_total |>
-  mutate(across(where(is.numeric), \(x) scales::comma(x))) |>
-  mutate(Paper = str_replace_all(Paper, "&", "\\\\&") |>
-    str_replace_all(fixed("al ("), "al. (")) %>%
+dataset_table_latex <- dataset_table |>
   knitr::kable(
     format = "latex",
     booktabs = TRUE,
     escape = F,
-    linesep = "",
-    caption = "Amount of data from each dataset, and the amount of data per game in each dataset. Ranges indicate that the value varied across conditions within the dataset. Option set sizes in parentheses indicate that a minority of trials has this other option set size. ",
-    col.names = linebreak(c("Paper", "Total\ngames", "Total\nplayers", "Total\ntrials", "Total\nwords", "Trials/\ngame", "Rounds/\ngame", "Group\nsize", "Option\nset size"), align = "c"),
-    align = c("l", "r", "r", "r", "r", "r", "r", "r", "r")
+    position = "p",
+    linesep = c("", "", "", "", "\\addlinespace"),
+    caption = "Amount of data and design features of each dataset. Ranges indicate that the value varied across conditions within the dataset. Option set sizes in parentheses indicate that a minority of trials has this other option set size. `ltd' is used as an abbreviation of limited. Multiple values indicate that the paper reported on different conditions that varied in the given feature.",
+    col.names = linebreak(c(
+      "Paper", "Games", "Players", "Trials", "Words",
+      "Group\nsize", "Option\nset", "Trials/\ngame", "Rounds/\ngame",
+      "Language", "Modality", "Role\nconst.", "Partner\nconst.", "Feed-\nback", "Back-\nchannel"
+    ), align = "c"),
+    align = c("l", rep("r", 8), rep("l", 6))
   ) |>
-  kableExtra::row_spec(
-    20,
-    extra_latex_after = "\\midrule"
-  ) |>
-  kable_styling(font_size = 9) |>
-  column_spec(1, border_right = TRUE) |>
-  column_spec(5, border_right = TRUE) |>
+  add_header_above(c(" " = 1, "Total data" = 4, "Game structure" = 4, "Design features" = 6)) |>
+  row_spec(nrow(dataset_table) - 1, extra_latex_after = "\\midrule") |>
+  kable_styling(font_size = 8) |>
   trim_table_edges()
 
+# afterpage lets the text fill the page before the rotated one
+knitr::raw_latex(str_c(
+  "\\afterpage{\\clearpage\\begin{landscape}\\setlength{\\tabcolsep}{3pt}\n",
+  dataset_table_latex,
+  "\n\\end{landscape}\\clearpage}"
+))
 ```
 
-```{r accred, fig.width=6, fig.height=3, fig.cap="Model predictors for accuracy (A) and describer utterance length (B). Each condition is shown in a faint line, and the generalised prediction is shown in blue, with a 95% CI."}
+These datasets are primarily in English, although Refbank includes one dataset each in French, Swiss German, and Dutch, and one dataset with codeswitching between Spanish and English. Datasets are primarily made up of adult participants, although 3 datasets include data from children: two of just children interacting with peers [@branigan2016;@boyce2026], and one of child--parent pairs [@leung2024]. Datasets vary in their design features (Table \ref{tab:tab1}). These dataset characteristics reflect both the distribution of papers published and what datasets were made available to Refbank. 
 
-acc_plot <- read_rds(here(mod_loc, "predicted", "acc_mod_log_rep.rds")) |>
-  filter(!is.na(dataset_id) | option_set_size == 12) |>
-  plot_preds("Accuracy") + labs(y = "Accuracy", x = "Round Number")
-
-red_plot <- read_rds(here(mod_loc, "predicted", "red_mod_log_log.rds")) |>
-  mutate(across(c("mean", "low", "high"), exp)) |>
-  plot_preds("Reduction log lin", log_y=T) + labs(x = "Round Number", y="Number of words")
-
-plot_grid(acc_plot, red_plot, labels = "AUTO")
-```
+Contributors confirmed that they were able to share their data publicly. Indeed, transcripts, selections, and experimental metadata are all de-identified, and so are unlikely to count as "human subjects data" under United States regulations, nor as "personal data" under the European General Data Protection Regulation, allowing them to be publicly sharable. We welcome any additional datasets, including unpublished datasets. These datasets were collected under protocols reviewed by the institutional review boards of the original study authors' universities, as reported in the original papers. 
 
 ## Using Refbank
 
@@ -621,6 +606,19 @@ For these analyses, we only analysed games and targets where the target was refe
 
 
 A common finding across iterated reference games is that players are usually quite accurate at communicating and selecting the correct targets -- that is, they succeed at reference. When participants are not at ceiling initially, they tend to improve rapidly over rounds. A high level of accuracy is taken as a pre-condition for interpreting the language data as being a sign of conventionalisation. 
+
+```{r accred, fig.width=6, fig.height=3, fig.cap="Model predictors for accuracy (A) and describer utterance length (B). Each condition is shown in a faint line, and the generalised prediction is shown in blue, with a 95% CI."}
+
+acc_plot <- read_rds(here(mod_loc, "predicted", "acc_mod_log_rep.rds")) |>
+  filter(!is.na(dataset_id) | option_set_size == 12) |>
+  plot_preds("Accuracy") + labs(y = "Accuracy", x = "Round Number")
+
+red_plot <- read_rds(here(mod_loc, "predicted", "red_mod_log_log.rds")) |>
+  mutate(across(c("mean", "low", "high"), exp)) |>
+  plot_preds("Reduction log lin", log_y=T) + labs(x = "Round Number", y="Number of words")
+
+plot_grid(acc_plot, red_plot, labels = "AUTO")
+```
 
 Not all datasets included accuracy data on the trial level, so these results come from the `r datasets_trials("acc_mod_log_rep")` where selection data and text data were available. 
 
@@ -654,7 +652,7 @@ red_form <- read_rds(here(mod_loc, "formulae", "red_mod_log_lin.rds"))
 
 We consider relationships between round and words on either the raw or log scales for each. For each model we included mixed effects (e.g., `r form(red_form)`). We use priors of an intercept of normal(10,10) and beta and sd of normal(0,5) for the linear words models, and priors of an intercept of normal(2,.5) and beta and sd of normal (0, .5) for the log words models. These models were run on `r datasets_trials("red_mod_log_log")`. For model comparison, we used leave-one-out cross-validation (LOO) to estimate the expected log predictive density (ELPD) for each model. We then calculated the estimated ELPD difference between the best model and each other model.
 
-We found that the best fitting model was log(words) ~ log(round), which was a better than log(words) ~ round (ELPD difference of `r loo_comparison[2,1] |> round()`, SE = `r loo_comparison[2,2] |> round()`). Models with a linear number of words were much worse (ELPD differences of `r loo_comparison[3,1] |> scales::comma()` and `r loo_comparison[4,1] |> scales::comma()`).
+We found that the best fitting model was log(words) ~ log(round), which fit better than log(words) ~ round (ELPD difference of `r loo_comparison[2,1] |> round()`, SE = `r loo_comparison[2,2] |> round()`). Models with a linear number of words were much worse (ELPD differences of `r loo_comparison[3,1] |> scales::comma()` and `r loo_comparison[4,1] |> scales::comma()`).
 
 ```{r}
 red_stats <- read_rds(here(mod_loc, "summary", "red_mod_log_log.rds")) 
@@ -742,9 +740,9 @@ plot_grid(corr_plot, mod_plot, rel_widths=c(.7, 1), labels="AUTO", scale=.95)
 ```
 
 
-Figure \ref{fig:red-mod}B shows the fitted coefficients for the different predictors. Games with children, games with no or limited backchannel, and games with larger numbers of images had slower reduction in the number of words. Group size had no effect on reduction. Limited or no feedback, constant role, and spoken games all had point estimates of faster reduction, with uncertainty over direction and magnitude of the effect. 
+Figure \ref{fig:red-mod}B shows the fitted coefficients for the different predictors. Games with children and games with no or limited backchannel had slower reduction in the number of words. Larger option sets were associated with faster reduction. Constant roles and spoken games had point estimates of faster reduction, with uncertainty over direction and magnitude of the effect. Feedback and number of players had point estimates close to 0. 
 
-Given the correlations between some of the predictors, and the absence of interaction terms from our model, we interpret these effects with caution. For example, less feedback and oral modality are positively correlated, which could explain the counter-intuitive (weak) association between less feedback and faster reduction. Presence of a backchannel might also have interaction with modality, if backchanneling has different affordances in spoken and written interactions, but we do not include the interaction, because we do not have any datasets with oral modality and restricted backchannel. 
+Given the correlations between some of the predictors, and the absence of interaction terms from our model, we interpret these effects with caution. For example, games with young children have the smallest option sets, and so the advantage of larger option sets may partially reflect the negative correlation with (young) child participants. Presence of a backchannel might also have interaction with modality, if backchanneling has different affordances in spoken and written interactions, but we do not include the interaction, because we do not have any datasets with oral modality and restricted backchannel. 
 
 ## Semantic embedding similarities
 
@@ -771,7 +769,7 @@ In this model, the similarity between a description and the corresponding descri
 
 Similarity metrics can be affected by sentence length, so as a robustness check, we ran a model controlling for the length of both descriptions. Controlling for description lengths, the increase in similarity between adjacent rounds was smaller, but still substantial (`r stats_text(to_next_stats_words, 2)`). 
 
-As games converge to a variety of different, arbitrary conventionalised names, these descriptions often become differentiated from one another [@hawkins2020dynamics; @boyce2024]. To test for divergence between different games, we ran a mixed effects ordered beta regression model `r form(diverge_form)` predicting the average distance of a description to other descriptions for the same round and target image, but a different game in the same condition. We used the same priors as for the convergence model.  We included averaged similarities when there were at least 4 descriptions to compare to, which occurred in `r datasets_trials("diverge_mod")`. 
+As games converge to a variety of different, arbitrary conventionalised names, these descriptions often become differentiated from one another [@hawkins2020dynamics; @boyce2024]. To test for divergence between different games, we ran a mixed effects ordered beta regression model `r form(diverge_form)` predicting the average similarity of a description to other descriptions for the same round and target image, but a different game in the same condition. We used the same priors as for the convergence model.  We included averaged similarities when there were at least 4 descriptions to compare to, which occurred in `r datasets_trials("diverge_mod")`. 
 
 In this model, the similarity between descriptions from different games changes by  `r stats_text(diverge_stats, 2)` per log round. The predicted trajectories for a generic reference game and each individual condition are shown in Figure \ref{fig:vectorsem}B. Controlling for description lengths, the decrease in similarity across games was smaller, but still substantial (`r stats_text(diverge_stats_words, 2)`). 
 
@@ -810,13 +808,24 @@ pos_form <- read_rds(here(mod_loc, "formulae", "pos_log_mod_modality.rds"))
 
 pos_stats_modality <- read_rds(here(mod_loc, "summary", "pos_prob_scale_modality.rds")) |> 
   rename(Estimate = diff, lower = .lower, upper = .upper, Term = .category)
+
+
+noun_share <- read_rds(here(mod_loc, "predicted",
+  "pos_log_mod_modality.rds")) |>
+    ungroup() |>
+    filter(is.na(dataset_id), .category == "NOUN") |>  # NA dataset = overall prediction
+    mutate(round_num = round(round_num)) |>  # stored as exp(log(round)), so not exact integers
+    filter(round_num %in% c(1, 6)) |>
+    arrange(round_num, modality) |>
+    select(round_num, Term = modality, Estimate = mean, lower = low, upper = high)
+
 ```
 
 The distributions of words and phrases used in descriptions change as conventionalisation occurs. For instance, definite or bare noun phrases may increase compared to indefinites [@isaacs1987; @brown-schmidt2016; @dahan2025], and more holistic or metaphorical descriptions may become more common relative to literal, shape-based, or part-based descriptions [@clark1986; @boyce2024]. As an illustration of how Refbank and natural language processing pipelines can be used to scale up reference game analyses, we focus on the change in the distribution of parts of speech. @hawkins2020dynamics found that the distribution of parts of speech in describer utterances changes across repetitions, with nouns becoming relatively more common at the expense of closed-class words. We are able to scale up this analysis to all the monolingual datasets in Refbank. We use Stanza to parse each message [@qi2020]. The part of speech distributions and full dependency parses are saved in derived tables in Refbank. 
 
 For this analysis, we lump parts of speech into 6 coarse-grained categories: nouns, verbs, modifiers (adjectives and adverbs), pronouns, determiners, and function words (adpositions, conjunctions, etc). We ran a mixed effects multinomial model with pronoun as the reference class, weighting each trial equally: `r form(pos_form) |> str_to_lower()`. After initial visualisation suggested that spoken and written corpora might vary, we added modality (oral or written) as a predictor in an exploratory model. We used weakly informative priors of normal(0, 1.5) for intercept, beta, and sd. This model used data from `r datasets_trials("pos_log_mod")`. 
 
-According to the model predictions, from the first to sixth round, the fraction of nouns in describer utterances is expected to increase `r stats_text(pos_stats, 1)`, while function words (`r stats_text(pos_stats, 4)`) and pronouns decrease in frequency (`r stats_text(pos_stats,6)`). Other categories were less consistent. Modality makes the largest difference in the size of the noun boost (`r stats_text(pos_stats_modality,1)` for spoken versus `r stats_text(pos_stats_modality,2)` for written) and the direction of change for determiners, where determiner rate is neutral to increasing in spoken corpora (`r stats_text(pos_stats_modality, 9)`) and decreasing in written corpora (`r stats_text(pos_stats_modality, 10)`). The model predicted results from the model with modality are shown in Figure \ref{fig:pos-modality}. 
+According to the model predictions, from the first to sixth round, the fraction of nouns in describer utterances is expected to increase `r stats_text(pos_stats, 1)`, while function words (`r stats_text(pos_stats, 4)`) and pronouns decrease in frequency (`r stats_text(pos_stats,6)`). Other categories were less consistent. Modality makes the largest difference in the direction of change for determiners, where determiner rate is neutral to increasing in spoken corpora (`r stats_text(pos_stats_modality, 9)`) and decreasing in written corpora (`r stats_text(pos_stats_modality, 10)`). Modality also affects the rate of noun usage across all rounds (spoken vs written round 1: `r stats_text(noun_share,1)` vs `r stats_text(noun_share,2)`; round 6: `r stats_text(noun_share,3)` v `r stats_text(noun_share,4)`). The interaction of modality and round is not clear (`r stats_text(pos_stats_modality, 2)` for written, `r stats_text(pos_stats_modality, 1)` for spoken). The model predicted results from the model with modality are shown in Figure \ref{fig:pos-modality}. 
 
 ```{r pos-modality, fig.width=6, fig.height=3, fig.cap="Distribution in parts of speech over rounds. Colored lines and ribbons are the predictions and 95%CrI from the model; faint lines are per-condition model predictions."}
 
@@ -839,11 +848,11 @@ Iterated reference games are a classic paradigm that have been used to study num
 
 In this paper, we introduced Refbank, an open repository of iterated reference game data. We then presented a series of analyses using Refbank data to quantify patterns of generalisation and moderation across data from different experiments, contributing to the characterisation and understanding of convention formation. 
 
-The functional relationship between utterance length and round is more robustly fit over a range of datasets, and we provide additional evidence that the relationship is roughly log--log as suggested by @bogels2026. Moreover, using the coded metadata, we were able to examine which design features predict the slope of reduction. We found that child participants, limited backchannel, and larger option size sets are associated with slower reduction, although we cannot make causal attributions. 
+The functional relationship between utterance length and round is more robustly fit over a range of datasets, and we provide additional evidence that the relationship is roughly log--log as suggested by @bogels2026. Moreover, using the coded metadata, we were able to examine which design features predict the slope of reduction. We found that child participants and limited backchannel are associated with slower reduction, although we cannot make causal attributions. 
 
 Semantic trajectories have been analysed in iterated reference games before, but by scaling up a unified pipeline, we are able to analyse multiple datasets, including in different languages, in the same pipeline. We confirm that the trends of within game semantic convergence and between game semantic divergence extend to spoken studies, studies using other stimuli, and studies in different languages. 
 
-Cross-dataset comparisons also allow Refbank to enable novel findings: In an analysis of distributions of part of speech across round, we found some divergences between spoken and typed paradigms, where noun proportion increased more sharply in typed datasets, and determiners increased slightly in spoken datasets but not written ones. This may reflect differences in the cost to produce different parts of speech in different modalities. A more telegraphic approach may be easier in typing where cost is per character, but in speaking, determiners and other short function words may be easier to say than to omit. This idea of differential cost based on modality suggests a direction for future work that more closely manipulates modality and cost in controlled, comparable experiments. 
+Cross-dataset comparisons also allow Refbank to enable novel findings: In an analysis of distributions of part of speech across round, we found some divergences between spoken and typed paradigms: noun proportion was higher in typed datasets than spoken ones, and determiners decreased in typed datasets, but not spoken ones. This may reflect differences in the cost to produce different parts of speech in different modalities. A more telegraphic approach may be easier in typing where cost is per character, but in speaking, determiners and other short function words may be easier to say than to omit. This idea of differential cost based on modality suggests a direction for future work that more closely manipulates modality and cost in controlled, comparable experiments. 
 
 By unifying datasets in a common framework, we make possible the generalisation of existing analyses to a larger collection of datasets, the use of new processing pipelines on the data as techniques arise, and the study of variation across datasets and design choices. Additionally, harmonising raw data retains individual- and dyad-level patterns, which are important for individual difference analyses, and generative and computational approaches which require raw data to compare against. For example, iterated reference games can be used to assess the extent to which language models are able to communicate like humans, and actual trial-by-trial data are the most useful for such comparisons [@tan2026bananaman]. 
 
@@ -859,7 +868,7 @@ While iterated reference games are a useful paradigm for studying convention for
 
 ## Conclusion 
 
-We encourage the sharing of iterated reference game data and hope that Refbank will house more games in the future. Refbank can be used to study the moderators and generalisations of convention formation phenomena in iterated reference games, and identify gaps where future experiments could resolve theoretical questions. Refbank is also a corpus of task-specific dialogues that can be used for corpus linguistics, for assessing pragmatic phenomena in language models, and as a pedagogical resource for instructors and students alike.
+We encourage the sharing of iterated reference game data and hope that Refbank will house more games in the future. If you have reference game data to contribute, contact us at refbank-contact@stanford.edu. Refbank can be used to study the moderators and generalisations of convention formation phenomena in iterated reference games, and identify gaps where future experiments could resolve theoretical questions. Refbank is also a corpus of task-specific dialogues that can be used for corpus linguistics, for assessing pragmatic phenomena in language models, and as a pedagogical resource for instructors and students alike.
 
 
 

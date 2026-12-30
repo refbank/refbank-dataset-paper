@@ -1,0 +1,5 @@
+#!/bin/bash
+# Fast, deterministic unit tests only (no brms model loading).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+Rscript -e 'testthat::test_file("code/tests/testthat/test-re_fit_check.R", stop_on_failure = TRUE)'

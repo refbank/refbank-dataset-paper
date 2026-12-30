@@ -22,7 +22,15 @@ p_beta_sim <- prior_string("normal(0, 0.5)", class = "b")
 p_sd_sim <- prior_string("normal(0, 0.5)", class = "sd")
 p_intercept_sim <- prior_string("normal(1, 1.5)", class = "Intercept")
 
-sim_priors <- c(p_intercept_sim, p_beta_sim, p_sd_sim)
+# ordbetareg drops its own cutpoint prior when manual_prior is given, which
+# left the cutpoints flat. With no similarities of exactly 0, the zero
+# cutpoint then drifted (to about -88 in the v13.4 divergence fit) and the
+# divergence fits did not converge. This restores the package's default prior:
+# Dirichlet(1, 1, 1) on the induced probabilities of 0, (0, 1) and 1.
+p_cutzero_sim <- prior_string("induced_dirichlet([1, 1, 1]', 0, 1, cutzero, cutone)", class = "cutzero")
+p_cutone_sim <- prior_string("induced_dirichlet([1, 1, 1]', 0, 2, cutzero, cutone)", class = "cutone")
+
+sim_priors <- c(p_intercept_sim, p_beta_sim, p_sd_sim, p_cutzero_sim, p_cutone_sim)
 
 sims_for_model <- read_rds(here("cached_model_files/data_for_mods/sims_for_model.rds")) |>
   filter(stage_num == 1) |>
@@ -40,4 +48,12 @@ diverge_words_mod <- ordbetareg(
   file = here("cached_model_files/mods/diverge_words_mod.rds"),
   file_refit = "on_change",
   data = diverge_words_data
+)
+
+max_rhat <- max(rhat(diverge_words_mod), na.rm = TRUE)
+n_divergent <- sum(nuts_params(diverge_words_mod, pars = "divergent__")$Value)
+cat("max R-hat:", max_rhat, " divergent transitions:", n_divergent, "\n")
+stopifnot(
+  "fit has not converged (R-hat above 1.01)" = max_rhat < 1.01,
+  "fit has divergent transitions" = n_divergent == 0
 )

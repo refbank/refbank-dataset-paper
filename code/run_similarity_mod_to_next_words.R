@@ -22,11 +22,33 @@ p_beta_sim <- prior_string("normal(0, 0.5)", class = "b")
 p_sd_sim <- prior_string("normal(0, 0.5)", class = "sd")
 p_intercept_sim <- prior_string("normal(1, 1.5)", class = "Intercept")
 
-sim_priors <- c(p_intercept_sim, p_beta_sim, p_sd_sim)
+# ordbetareg drops its own cutpoint prior when manual_prior is given, which
+# left the cutpoints flat. With no similarities of exactly 0, the zero
+# cutpoint then drifted (to about -88 in the v13.4 divergence fit) and the
+# divergence fits did not converge. This restores the package's default prior:
+# Dirichlet(1, 1, 1) on the induced probabilities of 0, (0, 1) and 1.
+p_cutzero_sim <- prior_string("induced_dirichlet([1, 1, 1]', 0, 1, cutzero, cutone)", class = "cutzero")
+p_cutone_sim <- prior_string("induced_dirichlet([1, 1, 1]', 0, 2, cutzero, cutone)", class = "cutone")
+
+sim_priors <- c(p_intercept_sim, p_beta_sim, p_sd_sim, p_cutzero_sim, p_cutone_sim)
+
+# Identical descriptions have a similarity of 1, but rounding error leaves many a
+# hair above or below it. Any value above 1 makes ordbetareg stretch the data
+# from its observed range to 0-1, and values just below 1 are not treated as
+# exact matches. The next closest real similarity is about 3e-4 below 1.
+rounding_tolerance <- 1e-9
 
 sims_for_model <- read_rds(here("cached_model_files/data_for_mods/sims_for_model.rds")) |>
   filter(stage_num == 1) |>
-  mutate(log_round_num = log(round_num))
+  mutate(
+    log_round_num = log(round_num),
+    sim = if_else(abs(sim - 1) < rounding_tolerance, 1, sim)
+  )
+
+stopifnot(
+  "similarities must be non-missing and between 0 and 1" =
+    !anyNA(sims_for_model$sim) && all(sims_for_model$sim >= 0 & sims_for_model$sim <= 1)
+)
 
 to_next_words_data <- sims_for_model |>
   filter(sim_type == "to_next", !is.na(log_words_earlier), !is.na(log_words_later))
@@ -55,4 +77,17 @@ to_next_words_mod <- ordbetareg(
   file = here("cached_model_files/mods/to_next_words_mod.rds"),
   file_refit = "on_change",
   data = to_next_words_data
+)
+
+stopifnot(
+  "ordbetareg changed the similarities before fitting" =
+    isTRUE(all.equal(as.numeric(to_next_words_mod$data$sim), to_next_words_data$sim, tolerance = 1e-12))
+)
+
+max_rhat <- max(rhat(to_next_words_mod), na.rm = TRUE)
+n_divergent <- sum(nuts_params(to_next_words_mod, pars = "divergent__")$Value)
+cat("max R-hat:", max_rhat, " divergent transitions:", n_divergent, "\n")
+stopifnot(
+  "fit has not converged (R-hat above 1.01)" = max_rhat < 1.01,
+  "fit has divergent transitions" = n_divergent == 0
 )

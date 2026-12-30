@@ -1,0 +1,6 @@
+#!/bin/bash
+# Full test suite: fast unit tests plus slower integration tests that load
+# cached model files (skipped automatically if those files aren't present).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+Rscript -e 'testthat::test_dir("code/tests/testthat", stop_on_failure = TRUE)'
